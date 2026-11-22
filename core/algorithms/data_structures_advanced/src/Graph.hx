@@ -33,6 +33,16 @@ final class Graph {
         return null;
     }
 
+    // Manual lookup: the adjacency is scanned element by element.
+    private static function hasNeighbor(neighbors:Array<Int>, label:Int):Bool {
+        var index = 0;
+        while (index < neighbors.length) {
+            if (neighbors[index] == label) return true;
+            index++;
+        }
+        return false;
+    }
+
     // Sorted insertion without duplicates.
     private function insertNeighbor(neighbors:Array<Int>, label:Int):Void {
         var index = 0;
@@ -52,7 +62,7 @@ final class Graph {
     public function addEdge(u:Int, v:Int):Bool {
         var vertexU = this.findVertex(u);
         if (vertexU == null || this.findVertex(v) == null) return false;
-        if (vertexU.neighbors.indexOf(v) != -1) return true;
+        if (Graph.hasNeighbor(vertexU.neighbors, v)) return true;
         this.insertNeighbor(vertexU.neighbors, v);
         this._edgeCount++;
         return true;
@@ -60,7 +70,7 @@ final class Graph {
 
     public function hasEdge(u:Int, v:Int):Bool {
         var vertexU = this.findVertex(u);
-        return vertexU != null && vertexU.neighbors.indexOf(v) != -1;
+        return vertexU != null && Graph.hasNeighbor(vertexU.neighbors, v);
     }
 
     public function getNeighbors(u:Int):Null<Array<Int>> {
