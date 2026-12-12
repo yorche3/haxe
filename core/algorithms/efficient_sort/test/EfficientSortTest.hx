@@ -160,6 +160,37 @@ class EfficientSortTest implements ITest {
         checkHeap("heap odd neg", [0, -5, 7, -2, 3]);
     }
 
+    // ===== Heap test surface: edges and invalid calls =====
+
+    public function testHeapBuildEdges():Void {
+        var empty:Array<Int> = [];
+        var builtEmpty = EfficientSort.heapBuild(empty);
+        Assert.isTrue(builtEmpty == empty, "heapBuild should keep the empty identity");
+        Assert.equals(0, (builtEmpty : Array<Int>).length, "heapBuild should keep the empty length");
+
+        var single = [7];
+        var builtSingle = EfficientSort.heapBuild(single);
+        Assert.isTrue(builtSingle == single, "heapBuild should keep the singleton identity");
+        Assert.same([7], builtSingle, "heapBuild should keep the singleton content");
+
+        Assert.isNull(EfficientSort.heapBuild(null), "heapBuild of absent should be absent");
+    }
+
+    public function testSiftDownGuardsAndValidCall():Void {
+        var values = [4, 2, 1, 3];
+        Assert.isNull(EfficientSort.siftDown(null, 0, 0), "siftDown of absent should be absent");
+        Assert.isNull(EfficientSort.siftDown(values, 0, 0), "siftDown should reject n = 0");
+        Assert.isNull(EfficientSort.siftDown(values, 5, 0), "siftDown should reject n beyond the length");
+        Assert.isNull(EfficientSort.siftDown(values, 4, -1), "siftDown should reject a negative root");
+        Assert.isNull(EfficientSort.siftDown(values, 2, 2), "siftDown should reject root equal to n");
+        Assert.same([4, 2, 1, 3], values, "invalid siftDown calls should not mutate the array");
+
+        var valid = [1, 5, 3];
+        var repaired = EfficientSort.siftDown(valid, 3, 0);
+        Assert.isTrue(repaired == valid, "a valid siftDown should keep the identity");
+        Assert.isTrue(heapProperty(valid, 3), "a valid siftDown should restore the max-heap");
+    }
+
     // ===== Red-black tree (LLRB) =====
 
     // Returns black height, or -1 on violation; accumulates total counts.
@@ -209,5 +240,23 @@ class EfficientSortTest implements ITest {
         checkTree([1, 2, 3, 4, 5, 6, 7], [1, 2, 3, 4, 5, 6, 7]);
         checkTree([7, 6, 5, 4, 3, 2, 1], [1, 2, 3, 4, 5, 6, 7]);
         checkTree([2, 2, 1, 3, 2], [1, 2, 2, 2, 3]);
+    }
+
+    public function testTreeAbsentSurface():Void {
+        Assert.isNull(EfficientSort.rbInsert(null, 5), "rbInsert of absent should be absent, not a fresh tree");
+        Assert.isNull(EfficientSort.rbToSequence(null), "rbToSequence of absent should be absent, not []");
+        Assert.isNull(EfficientSort.rbRoot(null), "rbRoot of absent should be absent");
+
+        var tree = EfficientSort.rbEmpty();
+        Assert.isNull(EfficientSort.rbRoot(tree), "an empty tree should start with no root");
+        tree = EfficientSort.rbInsert(tree, 5);
+        Assert.notNull(tree, "rbInsert of a present empty tree should still produce a tree");
+        Assert.notNull(EfficientSort.rbRoot(tree), "inserting 5 into an empty tree should give it a root");
+        Assert.equals(5, EfficientSort.rbKey(EfficientSort.rbRoot(tree)), "the single root should hold 5");
+        Assert.equals(1, EfficientSort.rbCount(EfficientSort.rbRoot(tree)), "the single root should count 1");
+        Assert.isFalse(EfficientSort.rbIsRed(EfficientSort.rbRoot(tree)), "a lone root should be black");
+        Assert.isNull(EfficientSort.rbLeft(EfficientSort.rbRoot(tree)), "a lone root should have no left child");
+        Assert.isNull(EfficientSort.rbRight(EfficientSort.rbRoot(tree)), "a lone root should have no right child");
+        Assert.same([5], EfficientSort.rbToSequence(tree), "a lone root should emit [5]");
     }
 }
