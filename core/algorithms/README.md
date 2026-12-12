@@ -13,6 +13,7 @@ Los módulos de esta fase trabajan sobre `Array<Int>`, que en Haxe **es mutable*
 | [`naive_sort/`](naive_sort/) | [05_Naive_Sort](https://yorche3.github.io/programming_languages/core/algorithms/05_Naive_Sort/) | `haxe build.hxml` + utest | 3 | ✅ |
 | [`data_structures_basics/`](data_structures_basics/) | [06_Data_Structures_Basics](https://yorche3.github.io/programming_languages/core/algorithms/06_Data_Structures_Basics/) | `haxe build.hxml` + utest (`LinkedList`, `Stack`, `Queue`) | 15 | ✅ |
 | [`data_structures_advanced/`](data_structures_advanced/) | [07_Data_Structures_Advanced](https://yorche3.github.io/programming_languages/core/algorithms/07_Data_Structures_Advanced/) | `haxe build.hxml` + utest (`BinaryTree`, `Graph`, `TreeNode`) | 23 | ✅ |
+| [`efficient_sort/`](efficient_sort/) | [08_Efficient_Sort](https://yorche3.github.io/programming_languages/core/algorithms/08_Efficient_Sort/) | `haxe build.hxml` + utest (`quickSort`, `mergeSort`, `heapSort`, `redBlackTreeSort`) | 17 | ✅ |
 
 ---
 
@@ -31,6 +32,12 @@ algorithms/
 │   ├── RunTests.hx
 │   ├── src/                     # Node, LinkedList, Stack, Queue
 │   ├── test/                    # DataStructuresBasicsTest.hx
+│   └── README.md
+├── efficient_sort/              # 08_Efficient_Sort
+│   ├── build.hxml
+│   ├── RunTests.hx
+│   ├── src/                     # EfficientSort, RedBlackTree, RedBlackNode
+│   ├── test/                    # EfficientSortTest.hx
 │   └── README.md
 └── naive_sort/                  # 05_Naive_Sort
     ├── build.hxml
@@ -78,6 +85,10 @@ haxe build.hxml
 
 # Data Structures Advanced Tests
 cd ../data_structures_advanced
+haxe build.hxml
+
+# Efficient Sort Tests
+cd ../efficient_sort
 haxe build.hxml
 ```
 
