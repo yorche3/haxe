@@ -1,23 +1,10 @@
 package src;
 
-/**
- * Módulo 08: ordenación eficiente (quick, merge, heap y árbol rojo-negro).
- *
- * Contrato: `null` es la secuencia ausente y el array vacío la presente vacía, de modo que se
- * distinguen. Quick y heap ordenan in-place y devuelven el mismo array; merge y rojo-negro
- * devuelven un array nuevo, también para cero o un elemento, sin modificar la entrada.
- *
- * Costes reales: quick usa Hoare con pivote central y recurre solo sobre la partición menor (pila
- * O(log n) aunque la partición se desbalancee; O(n log n) promedio, O(n²) peor). Merge es
- * top-down estable sobre copias y usa O(n) por nivel. Heap opera sobre un `Array<Int>` mutable con
- * acceso e intercambio O(1): construir cuesta O(n), cada descenso O(log n) y ordenar O(n log n)
- * con O(1) auxiliar. El árbol LLRB muta en el sitio, con contador por clave, y emite en Θ(n).
- *
- * Superficie de prueba (Vía A, mismo paquete que `test/` aunque las clases son privadas y
- * `@:allow` las abre a esta clase): `heapBuild`, `siftDown`, `rbEmpty`, `rbInsert`,
- * `rbToSequence`, `rbRoot` y los inspectores del nodo. Las invariantes las comprueba la suite;
- * no hay un `isValid` opaco. Una llamada inválida devuelve `null` (ausente).
- */
+// Ordenamientos por comparación del módulo 08. El contrato, la propiedad de la
+// salida y las cotas están en el README; aquí solo queda lo propio de Haxe: el
+// dominio es `Array<Int>`, `null` es la ausencia y el árbol es un LLRB con nodo
+// propio.
+
 class EfficientSort {
 
     // -----------------------------------------------------------------------
@@ -34,10 +21,9 @@ class EfficientSort {
     // Quick sort: Hoare con pivote central
     // -----------------------------------------------------------------------
 
-    /**
-     * Devuelve la frontera `j` con `low <= j < high`; el pivote es el valor del índice central y
-     * no cambia durante la partición. Las guardas `i < high` y `j > low` evitan salir del rango.
-     */
+    // Devuelve la frontera `j` con `low <= j < high`; el pivote es el valor del índice
+    // central y no cambia durante la partición. Las guardas `i < high` y `j > low`
+    // evitan salir del rango.
     static function partition(arr:Array<Int>, low:Int, high:Int):Int {
         var pivot = arr[low + ((high - low) >> 1)];
         var i = low;
@@ -52,7 +38,7 @@ class EfficientSort {
         }
     }
 
-    /** Recurre sobre la partición menor e itera sobre la mayor: pila O(log n). */
+    // Recurre sobre la partición menor e itera sobre la mayor: pila O(log n).
     static function quickSortHelper(arr:Array<Int>, low:Int, high:Int):Void {
         var lo = low;
         var hi = high;
@@ -78,7 +64,7 @@ class EfficientSort {
     // Merge sort: top-down y estable sobre copias
     // -----------------------------------------------------------------------
 
-    /** Fusiona dos tramos ordenados prefiriendo la izquierda en los empates (estable). */
+    // Fusiona dos tramos ordenados prefiriendo la izquierda en los empates (estable).
     static function mergeTwo(left:Array<Int>, right:Array<Int>):Array<Int> {
         var result = new Array<Int>();
         var i = 0;
@@ -120,7 +106,8 @@ class EfficientSort {
     // Heap sort: max-heap plano sobre un array mutable
     // -----------------------------------------------------------------------
 
-    /** Desciende mientras `root` no sea hoja. Precondición interna: `0 <= root < n <= length`. */
+    // Desciende mientras `root` no sea hoja. Precondición interna: `0 <= root < n <=
+    // length`.
     static function siftDownImpl(arr:Array<Int>, n:Int, root:Int):Void {
         var current = root;
         while (true) {
@@ -150,7 +137,7 @@ class EfficientSort {
         return arr;
     }
 
-    /** Construcción bottom-up del max-heap: O(n). */
+    // Construcción bottom-up del max-heap: O(n).
     public static function heapBuild(arr:Null<Array<Int>>):Null<Array<Int>> {
         if (arr == null) return null;
         var n = arr.length;
@@ -162,11 +149,9 @@ class EfficientSort {
         return arr;
     }
 
-    /**
-     * Repara el heap desde `root` dentro de las primeras `n` posiciones. Exige
-     * `0 <= root < n <= arr.length` y devuelve `null` sin tocar la secuencia si la llamada es
-     * inválida.
-     */
+    // Repara el heap desde `root` dentro de las primeras `n` posiciones. Exige `0 <=
+    // root < n <= arr.length` y devuelve `null` sin tocar la secuencia si la llamada es
+    // inválida.
     public static function siftDown(arr:Null<Array<Int>>, n:Int, root:Int):Null<Array<Int>> {
         if (arr == null) return null;
         if (n <= 0 || n > arr.length || root < 0 || root >= n) return null;
@@ -187,7 +172,8 @@ class EfficientSort {
         return left != null && isRed(left.left);
     }
 
-    /** El hijo hereda el color del enlace y el nodo pasa a rojo: `count` viaja con su clave. */
+    // El hijo hereda el color del enlace y el nodo pasa a rojo: `count` viaja con su
+    // clave.
     static function rotateLeft(node:RedBlackNode):RedBlackNode {
         var child = node.right;
         if (child == null) return node;
@@ -208,7 +194,7 @@ class EfficientSort {
         return child;
     }
 
-    /** Presupone ambos hijos presentes y rojos, garantizado por la inserción. */
+    // Presupone ambos hijos presentes y rojos, garantizado por la inserción.
     static function flipColors(node:RedBlackNode):RedBlackNode {
         node.red = !node.red;
         var left = node.left;
@@ -218,7 +204,7 @@ class EfficientSort {
         return node;
     }
 
-    /** Las tres reglas en orden: una rotación puede exponer la siguiente. */
+    // Las tres reglas en orden: una rotación puede exponer la siguiente.
     static function repair(node:RedBlackNode):RedBlackNode {
         var current = node;
         if (isRed(current.right) && !isRed(current.left)) current = rotateLeft(current);
@@ -227,7 +213,7 @@ class EfficientSort {
         return current;
     }
 
-    /** Un duplicado solo incrementa el contador del nodo. */
+    // Un duplicado solo incrementa el contador del nodo.
     static function insertNode(node:Null<RedBlackNode>, value:Int):RedBlackNode {
         if (node == null) return new RedBlackNode(value);
         if (value < node.key) {
@@ -269,7 +255,7 @@ class EfficientSort {
         return new RedBlackTree();
     }
 
-    /** Inserción completa: repara el camino recorrido y pinta la raíz de negro. */
+    // Inserción completa: repara el camino recorrido y pinta la raíz de negro.
     public static function rbInsert(tree:Null<RedBlackTree>, value:Int):Null<RedBlackTree> {
         if (tree == null) return null;
         tree.root = blacken(insertNode(tree.root, value));
